@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Del imán al alternador · Electromagnetismo desde cero</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+:root{--ink:#132e40;--muted:#456272;--teal:#006b5d;--stroke:#cfddd9;--cream:#f3f5f0;--dark:#102a3c;--pale:#e1f4eb}
+body{margin:0;color:var(--ink);background:var(--cream);font:16px/1.49 system-ui,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(23px,2.4vw,32px);line-height:1.16;letter-spacing:-.7px}h2{font-size:clamp(21px,2.3vw,30px);line-height:1.23;letter-spacing:-.6px}h3{font-size:1.13rem;line-height:1.31}h3+p,p+p,h2+p{margin-top:7px}
+small,.small{font-size:.875rem;line-height:1.42;color:var(--muted)}
+main,.wrap{max-width:1390px;padding:17px 26px;margin:auto}
+header{background:#102b3e;color:white}header .tag{color:#97dec9}
+row,.row,.between,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.brand{display:flex;align-items:center;gap:14px}
+.tag{color:var(--teal);font-size:.74rem;letter-spacing:1.5px;font-weight:780;text-transform:uppercase;margin-bottom:5px}
+button,input,select{font:inherit}
+button,select{padding:10px 13px;border:1px solid #b7cacc;border-radius:9px;cursor:pointer;background:white;font-size:.92rem;font-weight:650;line-height:1.25;color:var(--ink);max-width:100%}
+button:disabled{opacity:.42;cursor:default}
+button:hover:not(:disabled){border-color:var(--teal);background:#effaf6}
+button:focus-visible,summary:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e6a74c;outline-offset:3px}
+button.primary,button[aria-pressed=true]{color:white;background:var(--teal);border-color:var(--teal)}
+button[aria-pressed=true]:hover:not(:disabled),button.primary:hover:not(:disabled){background:#05544b}
+header button,.night button{color:#deecf5;background:#204459;border:1px solid #426176}
+header button:hover:not(:disabled),.night button:hover:not(:disabled){background:#285774}
+header #enter{color:#0f3541;background:#abefd6;border-color:transparent}
+nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-bottom:16px}
+nav button{padding:10px 4px;line-height:1.35;background:none;border-color:transparent;font-size:clamp(.83rem,1.35vw,.96rem)}
+nav button span{font-size:.77rem;color:var(--teal);margin-right:6px}
+nav button[aria-pressed=true],nav button[aria-pressed=true]:hover{background:white;border-color:#acc8c4;color:var(--teal);box-shadow:0 2px 6px #17394209}
+#notice{background:#fff1d2;color:#583b24;padding:13px;border-radius:9px;margin-bottom:12px}
+section,article,aside{overflow:hidden;background:white;border-radius:16px;border:1px solid var(--stroke);min-width:0}
+.pad{padding:18px 21px}.pad.top{padding:16px 21px 14px}
+.night{background:var(--dark);color:white}.night small{color:#c1d9e3}
+#board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+#board>div{min-width:0;position:relative}
+#board>div+div{border-left:1px solid #355166}
+canvas{display:block;width:100%;height:auto}#world{cursor:grab;touch-action:pan-y}#world:active{cursor:grabbing}
+#center{position:absolute;top:3%;right:3%;font-size:.77rem;padding:6px 9px}
+.band{border-top:1px solid #3c5869;background:#19394c;padding:11px 20px;font-size:1.01rem;line-height:1.4;color:#edf6fb}
+#readout{color:#9df2d2;font-weight:700}
+#try{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#try button{flex:1 0 auto}
+#playrow{font-size:.91rem;margin-top:12px}
+#playrow input{flex:1;min-width:130px;cursor:pointer;accent-color:var(--teal)}
+#message{font-size:1.075rem;font-weight:530;max-width:950px}
+#status{background:#e8f4ef;padding:7px 12px;border-radius:10px;font-weight:730;font-size:.835rem;color:#005a51}
+#story{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:17px;margin-top:15px;align-items:start}
+#notes{margin-top:11px}details{border-top:1px solid #d5e0df;padding-top:12px;margin-top:15px}summary{cursor:pointer;font-weight:680;line-height:1.35}details p{margin-top:9px}
+.callout,.hint,.eq{padding:13px 15px;border-radius:10px;line-height:1.47;margin-top:12px}
+.callout{background:var(--pale)}.hint{background:#fff2db;color:#664220}.eq{background:#edf3f7;font-size:1.02rem;font-weight:600;line-height:1.55}
+#choices{display:grid;gap:7px;margin-top:13px}#choices button{text-align:left;font-weight:540}
+#choices button.good{background:#e2f6eb;border-color:#499984;color:#006756}
+#choices button.bad{background:#fff2df;border-color:#e2a565;color:#6b3924}
+#feedback:empty{display:none}#feedback{margin-top:12px}
+footer{padding:15px 2px}
+#guide{max-width:975px;margin:auto}#guide section{padding:24px;margin-top:15px}#guide section h3{margin-top:18px}
+li{margin:8px 0}ol,ul{padding-left:22px}
+a{color:var(--teal);text-underline-offset:3px}
+#source{font-size:.85rem;color:var(--muted)}
+@media(min-width:1051px){body.project main,body.project .wrap{padding:7px 24px;max-width:1440px}body.project h1{font-size:22px}body.project header svg,body.project header .tag{display:none}body.project nav{margin-bottom:6px}body.project .pad{padding:10px 17px}body.project h2{font-size:23px}body.project .band{padding:9px 16px}body.project #story{margin-top:9px}}
+@media(max-width:980px){main,.wrap{padding:13px}.pad,.pad.top{padding:14px}nav{grid-template-columns:repeat(4,1fr);gap:3px}nav button{font-size:.85rem;padding:9px 0}#story{grid-template-columns:1fr}.band{font-size:.94rem}.brand svg{display:none}}
+@media(max-width:480px){#center{font-size:.67rem;padding:4px 5px}nav button{overflow-wrap:anywhere}} @media(max-width:720px){body{font-size:15px}main,.wrap{padding:10px}#board{grid-template-columns:1fr}#board>div+div{border-top:1px solid #355166;border-left:none}#board canvas{max-width:500px;margin:auto}nav button span{display:none}nav button{font-size:.8rem}#try button,button{padding:9px 10px;font-size:.83rem}#guide section{padding:15px}.band{padding:11px}#message{font-size:.96rem}#status{font-size:.8rem}#playrow{gap:7px}.pad,.pad.top{padding:12px}}
+</style></head>
+<body>
+<header><div class="wrap between">
+<div class="brand"><svg width="55" height="55" viewBox="0 0 56 56" aria-hidden="true"><g fill="none" stroke="#90dbc9" stroke-width="1.7"><ellipse cx="28" cy="28" rx="9" ry="25" transform="rotate(-53 28 28)"/><ellipse cx="28" cy="28" rx="9" ry="25" transform="rotate(53 28 28)"/></g><circle cx="28" cy="28" r="5" fill="#ffb360"/></svg>
+<div><div class="tag">Laboratorio de electromagnetismo</div><h1>Del imán al alternador</h1></div></div>
+<div class="row"><button id="teacher">Guía de clase</button><button id="project">Proyectar</button><button id="enter">Entrar en RV</button></div></div></header>
+<main><div id="notice" role="status" hidden></div>
+<nav id="nav" aria-label="Experimentos"></nav>
+<div id="lab">
+<section>
+<div class="pad top between"><div><div class="tag" id="kicker"></div><h2 id="title"></h2></div><div id="status"></div></div>
+<div class="night"><div id="board"><div><canvas id="world" width="900" height="600" aria-label="Mesa tridimensional, arrastra para girar"></canvas><button id="center">Centrar 3D</button></div>
+<div><canvas id="plot" width="900" height="600" aria-label="Esquema de la observación"></canvas></div></div>
+<div class="band between"><span id="legend"></span><span id="readout"></span></div></div>
+<div class="pad"><div id="try"></div><div class="row" id="playrow"></div><div class="between" style="margin-top:14px"><p id="message"></p><div class="row"><button id="prev">← Atrás</button><button id="next" class="primary">Paso siguiente →</button></div></div></div>
+</section>
+<div id="story"><article class="pad"><div class="between"><div class="tag">Para explicarlo en voz alta</div><button id="speak">Escuchar</button></div><h3 id="focus"></h3><div id="notes"></div><div class="callout" id="prompt"></div>
+<details id="math"><summary>Ahora sí, la explicación física</summary><div id="depth"></div></details></article>
+<aside class="pad"><div class="tag">Comprueba tu idea</div><h3 id="question"></h3><div id="choices"></div><div id="feedback" aria-live="polite"></div></aside></div>
+<footer class="between"><span id="source">Arrastra la escena para cambiar el punto de vista. Los dibujos amplían el movimiento para poder estudiarlo.</span><button id="advance"></button></footer>
+</div><div id="guide" hidden></div></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),set=(id,v)=>$(id).innerHTML=v,txt=(id,v)=>$(id).textContent=v,bind=(id,fn)=>$(id).onclick=fn;
+const {sin,cos,hypot,sqrt,min,max,abs,atan2,round,exp,PI}=Math,TAU=2*PI,D=PI/180,range=n=>Array.from({length:n},(_,i)=>i);
+const clamp=(x,lo,hi)=>max(lo,min(hi,x)),fmt=(v,n=1)=>(abs(v)<.5*10**(-n)?0:v).toLocaleString('es-ES',{maximumFractionDigits:n,useGrouping:false});
+const bg='#102a3c',panel='#1c4054',ink='#eefaff',muted='#b3cedd',grid='#35596d',mint='#72ecc2',blue='#71ceff',red='#ff8977',gold='#ffbf68',purple='#caafff',steel='#a2bbc6',copper='#f3a45b';
+const stories=[
+{tab:'El imán',title:'¿Cómo sabe la brújula hacia dónde apuntar?',topic:'Campo magnético',focus:'La brújula es un imán que puede girar.',
+steps:[
+ ['Sin imán','Mira la punta roja de la brújula. ¿Por qué apunta hacia el fondo de la mesa?','La aguja es un pequeño imán que puede girar. Aquí la orienta la Tierra. Llamamos campo magnético a la influencia que detectaría esa aguja en cada lugar. La punta roja marca su dirección y sentido.'],
+ ['Acercar el norte','Hemos acercado el extremo norte del imán. Sigue la punta roja.','El campo del imán se suma al de la Tierra. La aguja gira hasta alinearse con el campo total. Junto al polo norte del imán, la punta roja se orienta alejándose de él.'],
+ ['Invertir el imán','El imán sigue en el mismo sitio. ¿Qué ha cambiado?','Al darle la vuelta, el polo sur queda cerca de la brújula. Su campo local cambia de sentido y la punta roja se orienta hacia el polo sur.'],
+ ['Explorar alrededor','Cambia la posición de la brújula con el deslizador. Observa cómo varía la dirección.','Colocar una brújula en diferentes puntos permite construir un mapa del campo. Cada flecha azul representa su dirección en un lugar. Las flechas no son objetos que salgan del imán.']],
+prompt:'Imagina que tapas el imán con una cartulina. ¿Qué pista te da la aguja para averiguar si sigue allí?',
+depth:'Un campo magnético, B, asigna una dirección, un sentido y una intensidad a cada punto. Se mide en teslas. Una pequeña brújula libre en un plano detecta la dirección del campo en ese plano. La punta roja es el extremo que busca el norte geográfico en ausencia de otros imanes cercanos. El norte de la mesa es una referencia idealizada.<p>Las líneas de B forman lazos. Por fuera de un imán van de su polo norte al sur y continúan por el interior. En el mapa se han normalizado las flechas y se usa un modelo aproximado de dos extremos más un fondo terrestre débil.</p>',
+quiz:['Si el imán se queda quieto junto a la brújula, ¿desaparece su campo?',['Sí, el campo solo existe mientras se mueve.','El campo permanece aunque el imán esté quieto.'],1,'El imán en reposo mantiene orientada la aguja. Más adelante la bobina nos permitirá distinguir entre tener campo y generar tensión.']},
+{tab:'La corriente',title:'¿Qué se mueve dentro de un cable?',topic:'Carga y campo eléctrico',focus:'El metal ya contiene electrones móviles.',
+steps:[
+ ['Abrir','Observa el tramo de cobre ampliado. Ya hay electrones en él.','La carga eléctrica es una propiedad de la materia, como la masa. Hay carga positiva y negativa. En el cobre hay electrones libres con carga negativa. Se mueven de forma desordenada. Con el circuito abierto no hay un avance conjunto sostenido.'],
+ ['Cerrar','Sigue los puntos de color azul y compáralos con la flecha de corriente.','La pila aporta energía a las cargas. La tensión indica cuánta energía aporta por culombio. Al cerrar el circuito, el campo eléctrico empuja a los electrones del metal. Su avance medio hacia el polo positivo se llama deriva. La corriente convencional va al revés.'],
+ ['Invertir la pila','¿Qué cambia de sentido? ¿Se apaga la lámpara?','Al cambiar la polaridad se invierten el campo eléctrico y el movimiento medio de los electrones. La corriente convencional se invierte también. La lámpara de filamento sigue calentándose.'],
+ ['Abrir otra vez','La pila conserva su tensión. Observa la lámpara.','Puede haber tensión entre dos puntos sin que circule una corriente sostenida. El circuito abierto corta el camino. Los electrones permanecen en el cobre.']],
+prompt:'¿Cómo puede llegar tan pronto la energía a la lámpara si los electrones avanzan tan despacio? La señal eléctrica se propaga por el circuito mucho más deprisa que la deriva de los electrones.',
+depth:'Un culombio, C, es una unidad de carga eléctrica. Una pila ideal de 1,5 V suministra 1,5 J por culombio. La energía procede de las reacciones químicas de la pila.<p>Una carga q en un campo eléctrico E experimenta una fuerza F = qE. Al ser negativa, la carga del electrón hace que la fuerza eléctrica apunte en sentido opuesto a E. Las colisiones en el metal limitan su deriva.</p><div class="eq">Tensión U = energía transferida por unidad de carga, en V = J/C.<br>Intensidad I = carga neta que atraviesa una sección por unidad de tiempo, en A = C/s.</div><p>El dibujo representa la deriva media ampliada. Omite el movimiento microscópico desordenado y los transitorios. En el interior de la pila intervienen reacciones químicas.</p>',
+quiz:['En un cable metálico, si la corriente convencional va a la derecha, ¿hacia dónde es la deriva de los electrones?',['Hacia la izquierda.','Hacia la derecha.','Los electrones están inmóviles.'],0,'El convenio de corriente sigue el sentido en que avanzaría carga positiva. Los electrones tienen carga negativa.']},
+{tab:'Electroimán',title:'¿Puede un cable comportarse como un imán?',topic:'De la corriente al campo magnético',focus:'Una corriente crea un campo magnético a su alrededor.',
+steps:[
+ ['Sin corriente','Mira la brújula al lado de un cable vertical.','La corriente está cortada. La brújula indica el campo de fondo, igual que en el primer experimento.'],
+ ['Corriente hacia arriba','El cable atraviesa la mesa. Mira su extremo desde arriba.','Al circular corriente, la aguja se desvía. El campo creado por el cable forma círculos a su alrededor. Apunta el pulgar derecho hacia arriba, en el sentido convencional. Los dedos curvados rodean el cable en el sentido del campo.'],
+ ['Invertir corriente','El cable no se ha movido. ¿Por qué gira ahora la aguja?','Al invertir la corriente se invierte el campo que crea. La brújula responde a la suma de ese campo y el terrestre.'],
+ ['Enrollar el cable','Una vuelta de alambre es una espira. Muchas vueltas forman una bobina. Sigue las flechas amarillas de corriente por delante.','En el interior de la bobina, los campos de las vueltas se refuerzan. Sus extremos se comportan como polos. Así se construye un electroimán.'],
+ ['Invertir los polos','Mantén el bobinado y cambia el sentido de la corriente.','Los polos de la bobina intercambian sus lugares. La corriente convencional recorre las vueltas en sentido opuesto. La punta roja de la brújula ha girado también.']],
+prompt:'Cierra los dedos de la mano derecha siguiendo la corriente de las vueltas. El pulgar extendido señala el extremo norte de la bobina.',
+depth:'Un conductor rectilíneo largo produce un campo que disminuye al alejarse. La brújula del esquema está delante del cable, en el borde inferior del dibujo. Con corriente saliente, el campo del hilo apunta allí hacia la derecha.<p>En una bobina larga ideal en aire, el campo interior se aproxima a B = μ₀ (N/ℓ) I. N es el número de vueltas y ℓ, la longitud de la bobina. La fuente y el retorno quedan fuera del dibujo. Se supone corriente limitada.</p>',
+quiz:['Enrollas un cable y después inviertes la corriente. ¿Qué sucede en la bobina?',['Los polos conservan su posición.','Los polos norte y sur se intercambian.'],1,'El sentido de la corriente determina el del campo magnético de las espiras.']},
+{tab:'El motor',title:'¿Cómo puede empujar un imán a un cable?',topic:'De la electricidad al movimiento',focus:'Un conductor con corriente puede experimentar una fuerza en un campo magnético.',
+steps:[
+ ['Sin corriente','El cable está entre los polos. ¿Se mueve por estar ahí?','Hay campo magnético entre los polos. El tramo de cobre está en reposo. Sin corriente, la fuerza magnética que estudiamos sobre ese tramo es cero.'],
+ ['Dar corriente','La corriente sale hacia ti y el campo va a la derecha. Observa la fuerza.','Las cargas en movimiento sienten una fuerza magnética lateral que transmiten al metal. La fuerza sobre este tramo apunta hacia arriba. La desviación se ha ampliado para verla.'],
+ ['Invertir corriente','Mantén los polos y cambia solo la corriente.','La fuerza cambia de sentido. En un motor, las fuerzas sobre dos lados opuestos de una espira pueden producir un giro. La energía mecánica procede de la fuente eléctrica.'],
+ ['Invertir también el campo','Has invertido a la vez la corriente y el campo respecto al primer ensayo.','Dos inversiones devuelven la fuerza a su sentido original. En un motor real se controla la corriente para que el giro continúe.'],
+ ['Mover el cobre a mano','Quita la alimentación y desplaza la barra hacia arriba. ¿Qué sucede dentro del metal?','El campo apunta a la derecha. Al mover la barra hacia arriba, la fuerza magnética empuja los electrones hacia el extremo próximo. Se separan cargas y aparece tensión entre los extremos. La barra está en circuito abierto.']],
+prompt:'En el motor entra energía eléctrica y obtenemos movimiento. En el generador aportamos trabajo mecánico para obtener energía eléctrica. Un imán permanente puede intervenir en ambos.',
+depth:'Sobre una carga que se mueve a velocidad v actúa la fuerza magnética q(v × B). Es perpendicular a la velocidad y al campo. La fuerza cambia de sentido si la carga es negativa. En un hilo recto de longitud ℓ perpendicular al campo, el módulo de la fuerza es F = B I ℓ.<p>En el último paso, una barra conductora se mueve perpendicularmente a B. La separación de cargas produce un campo eléctrico que termina equilibrando el empuje magnético en circuito abierto. Con las tres direcciones perpendiculares, la tensión tiene módulo Bℓv. El movimiento de la barra se muestra mediante una instantánea.</p>',
+quiz:['¿Qué pasa con la fuerza magnética sobre el cable si solo inviertes la corriente?',['Invierte su sentido.','Siempre aumenta.','Permanece igual.'],0,'La dirección de la fuerza depende de la corriente y del campo. Cambiar solo uno invierte la fuerza.']},
+
+{tab:'El flujo',title:'¿Qué parte del campo atraviesa la espira?',topic:'Una ventana en un campo magnético',focus:'La espira delimita una superficie imaginaria.',
+steps:[
+ ['De frente · 0°','Mira el marco desde el polo sur del imán. El campo viene hacia ti y ves toda la abertura.','El flujo mide cuánto campo atraviesa la ventana de la espira, teniendo en cuenta el sentido. La flecha verde, perpendicular al marco, se llama normal. Medimos el ángulo entre esa flecha y el campo azul. A cero grados son paralelos y el flujo es máximo.'],
+ ['Inclinar · 60°','La espira conserva su tamaño. ¿Cuánto ocupa ahora su abertura vista desde el campo?','La abertura proyectada se ha reducido a la mitad. En un campo uniforme fijo, el flujo es la mitad del inicial.'],
+ ['De canto · 90°','La abertura se ve de canto. ¿Ha desaparecido el campo?','El campo sigue ahí, pero es paralelo al plano de la espira. Su componente perpendicular es cero. El flujo a través de la espira es nulo.'],
+ ['Dar la vuelta · 180°','La abertura vuelve a verse completa. Mira la flecha verde.','La cara elegida para orientar la superficie apunta ahora al lado contrario. El flujo tiene el mismo tamaño que al principio y signo opuesto. La dirección del campo no ha cambiado.']],
+prompt:'Usa un marco de cartón y míralo desde una posición fija. Gíralo hasta verlo de canto. El marco conserva su área real. Lo que cambia es su proyección.',
+depth:'El campo B es un vector en cada punto. El flujo Φ es un número con signo que describe cuánto campo atraviesa una superficie orientada. La normal es una flecha geométrica, sin efecto físico sobre el metal.<div class="eq">Campo uniforme y espira plana<br>Φ = B A cos θ &nbsp; · &nbsp; Unidad de flujo, weber (Wb).</div><p>A es el área real del interior de la espira. El campo se mide en teslas, T = Wb/m². Aquí comparamos orientaciones fijas. El deslizador de esta sala elige una postura y no calcula la inducción durante el cambio.</p>',
+quiz:['A 90° el flujo es cero. ¿Qué significa?',['El imán ha perdido su campo.','El campo es paralelo al plano del marco.','La espira ya no tiene área.'],1,'El campo sigue existiendo. En esa orientación no hay componente de B perpendicular a la superficie.']},
+{tab:'Inducción',title:'¿Por qué las dos agujas reaccionan de forma distinta?',topic:'Experimento de Faraday',focus:'La variación del flujo induce una tensión.',
+steps:[
+ ['Quieto lejos','Mira las dos agujas. ¿Qué mide cada instrumento?','La brújula indica la dirección del campo en su posición. El voltímetro mide la tensión entre los extremos de la bobina. El imán está quieto y parte de su campo atraviesa las espiras. El flujo es constante y el voltímetro marca cero.'],
+ ['Acercar','Pulsa «Acercar» y espera hasta el final. ¿Cuál de las dos agujas vuelve al cero?','Al acercar el imán, aumenta el flujo y aparece tensión. La aguja del voltímetro se desvía a la izquierda. Cuando se detiene el imán, el voltímetro vuelve a cero. La brújula sigue orientada según el campo que hay en ese punto.'],
+ ['Quieto cerca','El imán está muy cerca. ¿Por qué sigue desviada solo la brújula?','La brújula sigue desviada. La barra azul muestra un flujo grande, pero ya no cambia. El voltímetro marca cero. La tensión inducida que medimos en vacío se llama fuerza electromotriz o f.e.m. Se mide en voltios.'],
+ ['Alejar','Observa hacia qué lado se desvía la aguja del voltímetro.','Ahora el flujo disminuye. Se invierte la polaridad de la tensión y la aguja se desvía a la derecha. La aguja vuelve a cero al acabar el movimiento.'],
+ ['Acercar más rápido','Repite el mismo recorrido en la mitad de tiempo. Compara los picos de tensión.','El cambio total de flujo es el mismo que antes. Al recorrer el mismo camino en la mitad de tiempo, la velocidad se duplica en cada posición y el pico de tensión también se duplica.'],
+ ['Cerrar con resistencia','Retiramos la brújula y conectamos una resistencia. ¿Cuándo circula corriente?','La tensión inducida puede mantener corriente si hay un camino cerrado. Al aproximar el norte, la cara de la bobina que lo recibe se comporta como un norte y se opone al aumento del flujo. Hay que aportar trabajo para acercar el imán.']],
+prompt:'Primero deja el imán quieto junto a la bobina. Pregunta si hay campo, si hay flujo y si hay tensión inducida. Las respuestas son sí, sí y cero voltios.',
+depth:'La fuerza electromotriz, abreviada f.e.m., es energía aportada por unidad de carga a lo largo del circuito. Se mide en voltios. En una bobina fija con flujo variable aparece un campo eléctrico inducido.<div class="eq">Ley de Faraday y Lenz<br>e = −N dΦ/dt</div><p>El signo menos expresa oposición al cambio del flujo. El signo observado también depende de cómo se conecte el instrumento. Tomamos como positiva la normal hacia la derecha. Un voltímetro ideal no deja circular corriente. En el ensayo con carga suponemos una resistencia dominante y despreciamos la autoinducción. La brújula muestra la dirección del campo en un punto exterior de la bobina, con un campo terrestre de fondo. La barra azul representa el flujo por una espira de la bobina. El perfil espacial del campo es ilustrativo. Las magnitudes son relativas y la escala es la misma en todos los ensayos.</p>',
+quiz:['Acercas el imán y lo sujetas junto a la bobina. ¿Qué se observa al cabo de un instante?',['Flujo intenso y tensión inducida nula.','Tensión máxima mientras el imán siga cerca.','Desaparecen tanto el flujo como el campo.'],0,'El flujo puede ser grande y permanecer constante. La aguja responde al cambio de flujo.']},
+{tab:'Alternador',title:'¿Por qué hay flujo máximo y cero voltios a 0°?',topic:'Una vuelta completa',focus:'La pendiente de la curva de flujo determina la tensión.',
+steps:[
+ ['0°','Congelamos una espira que está girando. Mira la dirección de las flechas rojas.','A cero grados la normal verde y el campo azul son paralelos. El flujo llega a su máximo. Los dos lados activos se mueven en paralelo al campo, uno a favor y otro en contra. En ese instante la pendiente del flujo es cero y la tensión inducida también.'],
+ ['45°','Sigue los dos lados de color amarillo y violeta. ¿En qué dirección se mueven?','El flujo va disminuyendo. El generador induce tensión positiva según la referencia elegida. En este punto el flujo y la tensión valen cada uno cerca del 71 % de su propio máximo.'],
+ ['90°','Desde el polo sur verías la espira de canto. ¿Por qué la tensión es máxima justo ahora?','El flujo pasa de positivo a negativo y cambia con la máxima rapidez. Los lados activos se mueven perpendicularmente al campo. Con el giro fijado en este ejemplo se alcanzan unos 325 voltios.'],
+ ['180°','La normal mira en sentido opuesto al campo.','El flujo ha llegado al valor más negativo. Se invierte la tendencia del flujo y durante ese instante la pendiente vuelve a ser nula. La tensión cruza por cero.'],
+ ['270°','Desde el polo sur volverías a ver la espira de canto. Compara los colores de los dos conductores.','El flujo vuelve a pasar por cero. Esta vez aumenta. La tensión alcanza el pico de signo opuesto. Los 325 voltios negativos indican que la polaridad ha cambiado.'],
+ ['Una vuelta','Sigue las flechas y la curva. Prueba «Frenar el eje» a 90° y compara con una foto del giro.','En el ejemplo, la espira completa 50 vueltas por segundo. La animación emplea varios segundos por vuelta para estudiar un ciclo real de 20 milisegundos. Una foto congela un instante del movimiento. Frenar la espira sí anula la velocidad física.']],
+prompt:'¿Puede haber tensión a 0°? Sí, si cambia el campo por otra causa. La respuesta «cero» corresponde a este alternador ideal de campo constante y área fija.',
+depth:'Ángulo θ entre el campo y la normal, contado desde la posición de flujo máximo. Cuando la espira gira con velocidad angular constante, θ = ωt. Se usa una bobina ideal de N vueltas iguales.<div class="eq">Φ = BA cos θ<br>e = −N dΦ/dt = NBAω sen θ</div><p>Para el ejemplo se elige NBAω = 230√2 V con f = 50 Hz. Se muestra el flujo por vuelta en porcentaje, no en voltios. La curva de flujo se aplana en 0° y 180°. Su mayor pendiente en valor absoluto ocurre en 90° y 270°.</p><p>En el conductor móvil actúa el término magnético q(v × B). A 0° se anula porque v es paralela o antiparalela a B. Los lados activos mantienen el mismo color al girar. Las flechas rojas son velocidades del metal, no corrientes. El modelo omite contactos, carga y pérdidas. El ejemplo de red es únicamente virtual.</p>',
+quiz:['A 90° se ve una foto de la espira girando. ¿Se obtiene la misma tensión si se inmoviliza físicamente en esa posición?',['Sí, el ángulo basta para fijar la tensión.','Al girar se alcanza el pico. Al inmovilizarla se obtienen 0 V.'],1,'El ángulo fija el flujo para un campo y un área dados. Para conocer la tensión también hay que saber con qué rapidez cambia ese flujo.']}
+];
+let state={page:0,step:0,a:0,age:0,frozen:false,brake:false,inspect:false,yaw:0,pitch:0},activeVR=null,xrDirty=true,lastFrame=0,voice=null;
+function model(s=state){
+ const n=s.page,j=s.step;
+ let a=s.a*D,sgn=(n===0&&j===2||n===2&&(j===2||j===4)||n===3&&j===3)?-1:1;
+ let current=n===1?[0,1,-1,0][j]:n===2?[0,1,-1,1,-1][j]:n===3?[0,1,-1,-1,0][j]:0;
+ let mov=n===5&&[1,3,4,5].includes(j),duration=j===4?2.75:5.5,t=mov?min(s.age/duration,1):0,away=j===3;
+ let phase=n===5?(mov?t:j===2?1:0):0,u=.5-.5*cos(PI*phase);
+ let pos=away?1-u:u,rate=mov&&(t>0&&t<1)?(away?-1:1)*.5*PI*sin(PI*t)/duration:0;
+ let flux=n===5 ? .12+.88*pos*pos:cos(a),emf=n===5?-1.76*pos*rate:n===6&&!s.brake?230*sqrt(2)*sin(a):0;
+ let fx=sgn*current,still=n===6&&s.brake,auto=n===6&&j===5&&!still;
+ let running=!s.frozen&&(mov&&t<1||auto||n===1&&!!current||n===3&&s.age<.85);
+ let cx=n===0&&j===3?1.69*cos(a):1.66,cy=n===0&&j===3?1.69*sin(a):0;
+ let out={n,j,a,sgn,current,mov,duration,t,away,pos,flux,rate,emf,fx,still,auto,running,cx,cy,age:s.age,s};
+ if(n===5)out.needle=atan2(1,.50*(4.56/(4.56-1.50*pos))**3);
+ if(n===0||n===2){
+ let target=n===0?compassField(cx,cy,out):atan2(j<3?.27:.08,current);
+ let delta=(s.needleFrom??target)-target;
+ out.needle=target;
+ if(!s.inspect&&s.age<1.15&&abs(delta)>1e-4){
+ out.needle=target+atan2(sin(delta),cos(delta))*exp(-5.3*s.age)*(cos(8*s.age)+.6625*sin(8*s.age));
+ out.running=true
+ }}
+ return out
+}
+function advanceTime(dt){
+ let m=model();if(!m.running)return false;
+ state.age+=dt;if(m.auto)state.a=(state.a+dt*36)%360;
+ return true
+}
+function compassField(x,y,m){
+ let dx=0,dy=.078;
+ if(m.j){for(let sign of [1,-1]){let u=x-.79*sign*m.sgn,r=(u*u+y*y+.018)**1.5;dx+=sign*u/r;dy+=sign*y/r}}
+ return atan2(dy,dx)
+}
+function change(n,j=0){
+ let old=model();
+ let needleFrom=old.n===n?old.needle:undefined;
+ state={page:n,step:j,needleFrom,a:n===4?[0,60,90,180][j]:n===6?[0,45,90,180,270,0][j]:0,age:0,frozen:false,brake:false,inspect:false,yaw:n===0 ? .12:n===2 ? .2:n===5?-.29:.39,pitch:n===0 ? .92:n===2 ? .62:.29};
+ lastFrame=0;xrDirty=true;if(!activeVR){quiet();render()}
+}
+function stepBy(d){
+ let {page:n,step:j}=state;
+ if(j+d<0){if(n)change(n-1,stories[n-1].steps.length-1)}
+ else if(j+d>=stories[n].steps.length)change((n+1)%7,0);else change(n,j+d)
+}
+function seek(a){
+ let n=state.page;state.a=clamp(a,0,n===4?180:360);state.inspect=true;
+ if(n===6)state.frozen=true;
+ xrDirty=true;if(!activeVR){quiet();syncText();paint()}
+}
+function freeze(){if(state.page===5&&model().t>=1){state.age=0;state.frozen=false}else state.frozen=!state.frozen;xrDirty=true;if(!activeVR){syncText();paint()}}
+function stopAxis(){state.brake=!state.brake;xrDirty=true;if(!activeVR){quiet();syncText();paint()}}
+
+/* Geometría compartida por la vista de pantalla y el visor. */
+const plus=(p,q)=>p.map((x,j)=>x+q[j]),minus=(p,q)=>p.map((x,j)=>x-q[j]),scale=(p,a)=>p.map(x=>a*x),unit=p=>scale(p,1/(hypot(...p)||1)),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const X=[1,0,0],Y=[0,1,0],Z=[0,0,1];
+function table(m){
+ let polys=[],tags=[],{n,j,sgn,current,a}=m;
+ const face=(v,c,k=1,order=0)=>polys.push({v,c,k,order});
+ function cube(x,y,z,w,h,d,c,rot=0,order=0){
+  let p=range(8).map(i=>{let u=((i&1)-.5)*w,v=(((i>>1)&1)-.5)*h;return [x+u*cos(rot)-v*sin(rot),y+v*cos(rot)+u*sin(rot),z+((i>>2)-.5)*d]});
+  for(let [ids,k] of [[[2,3,7,6],1],[[4,5,7,6],.94],[[1,3,7,5],.77],[[0,2,6,4],.75],[[0,1,5,4],.55],[[0,2,3,1],.62]])face(ids.map(i=>p[i]),c,k,order)
+ }
+ function rod(u,v,r,c,N=8,order=0,r2=r){
+  let ax=unit(minus(v,u)),a0=unit(cross(ax,abs(ax[0])<.9?X:Y)),b0=unit(cross(ax,a0));
+  const ring=range(N).map(j=>plus(scale(a0,cos(TAU*j/N)),scale(b0,sin(TAU*j/N))));
+  let p=ring.map(d=>plus(u,scale(d,r))),q=ring.map(d=>plus(v,scale(d,r2)));
+  for(let i=0;i<N;i++){let b=(i+1)%N;face([p[i],p[b],q[b],q[i]],c,.79+.2*ring[i][1]+.09*ring[i][2],order)}
+  face(p,c,.95,order);if(r2)face(q,c,1,order)
+ }
+ function route(p,r,c,order=0){for(let i=1;i<p.length;i++)rod(p[i-1],p[i],r,c,6,order)}
+ function arr(p,q,c,r=.025,order=.06){let v=minus(q,p),start=minus(q,scale(unit(v),min(.18,hypot(...v)*.35)));rod(p,start,r,c,7,order);rod(start,q,2.7*r,c,10,order,0)}
+ function label3(s,p,c=ink){tags.push([s,p,c])}
+ function compass(x,z,dir,level,r){
+ let y=level;rod([x,y-.16,z],[x,y,z],r,'#e1ba71',32,1);rod([x,y,z],[x,y+.025,z],r*.90,'#163344',32,1.44);
+ for(let i=0;i<8;i++){let a=i*PI/4;rod([x+.69*r*cos(a),y+.033,z-.69*r*sin(a)],[x+.83*r*cos(a),y+.033,z-.83*r*sin(a)],.012,ink,4,1.9)}
+ for(let k of [-1,1]){let tip=[x+.8*r*k*cos(dir),y+.06,z-.8*r*k*sin(dir)],p=[x+.15*r*sin(dir),y+.06,z+.15*r*cos(dir)],q=[2*x-p[0],y+.06,2*z-p[2]];face([p,q,tip],k>0?'#ff6656':'#ecf5f8',1,2.6)}
+ rod([x,y+.06,z],[x,y+.10,z],.05,gold,10,2.9)
+ }
+ function bar(x,y,z,length,w,pol=1){
+ for(let side of [-1,1]){let k=side*pol;
+ cube(x+side*length/4,y,z,length/2,w,w,k===1?'#e4534f':'#327fc3');
+ label3(k===1?'N':'S',[x+side*length*.31,y+w*.25,z+w*.38])}
+ cube(x,y,z,.045,w*1.03,w*1.03,'#e8e8d8')
+ }
+ function coil(x,y,z,len,r,turns){
+ let p=range(turns*16+1).map(i=>[x-len/2+len*i/(turns*16),y+r*cos(i*TAU/16),z+r*sin(i*TAU/16)]);
+ route(p,.046,copper);
+ for(let i of [-1,1]){
+ cube(x+i*len*.43,y-r-.16,z,.2,.3,.59,steel);
+ cube(x+i*len*.43,y-r-.35,z,.51,.1,.76,'#547286')}
+ }
+ if(n===0){
+ if(j)bar(0,-.06,0,1.9,.61,sgn);
+ compass(m.cx,-m.cy,m.needle,.03,.53);
+ if(!j){for(let i of [-1,0,1])arr([-1.1+i*.7,-.05,.72],[-1.1+i*.7,-.05,-.89],blue,.023);label3('Fondo terrestre',[-1.1,.13,-1.13],blue)}
+ }else if(n===1){
+ let polarity=j===2?-1:1;
+ let wire='#d49859';route([[-1.48,-.89,0],[-2.15,-.89,0],[-2.15,.85,0],[-1.37,.85,0]],.045,wire);
+ route([[-.61,.85,0],[1.92,.85,0],[1.92,.18,0]],.045,wire);
+ route([[1.92,-.55,0],[1.92,-.89,0],[.57,-.89,0]],.045,wire);
+ rod([-1.48,-.89,0],[.57,-.89,0],.30,'#487587',20);
+ let p=-.455+polarity*(-1.03);rod([p,-.89,0],[p-.13*polarity,-.89,0],.15,gold,16);
+ for(let q of [-1,1])label3(q*polarity===-1?'+':'−',[-.455+.66*q,-.87,.31]);
+ let end=[-.61,current?.85:1.28,0];rod([-1.37,.85,0],end,.068,mint,8);
+ for(let x of [-1.37,-.61])rod([x,.85,-.06],[x,.85,.07],.11,gold);
+ for(let y of [-.56,-.44,-.32])rod([1.92,y,0],[1.92,y+.105,0],.245,steel,16);
+ let light=current?'#ffe492':'#7593a1';
+ 
+ for(let k=0;k<8;k++){let ang=k*PI/8;let y1=-.21+.42*(1-cos(ang)),y2=-.21+.42*(1-cos((k+1)*PI/8));rod([1.92,y1,0],[1.92,y2,0],.403*sin(ang),light,16,0,.403*sin((k+1)*PI/8))}
+ label3('Pila',[-.47,-1.38,0],muted);
+ if(current){arr([.1-.72*current,1.28,0],[.1+.72*current,1.28,0],gold,.03);for(let i=0;i<6;i++)rod([-.5+((i/6+5000-m.age*current*.19)%1)*2.34,.86,.04],[-.5+((i/6+5000-m.age*current*.19)%1)*2.34,.86,.08],.056,blue,8,1)}
+ }else if(n===2&&j<3){
+ rod([0,-1.21,0],[0,1.36,0],.092,copper,16);
+ if(current){
+ for(let r of [.64,1.05,1.53])route(range(41).map(i=>[r*cos(i*TAU/40),-.25,-r*sin(i*TAU/40)]),.014,'#559fc8');
+ for(let u of [.15,PI+.15])arr([1.05*cos(u),-.25,-1.05*sin(u)],[1.05*cos(u+.36*current),-.25,-1.05*sin(u+.36*current)],blue,.028);
+ arr([.22,-.92*current,0],[.22,1.12*current,0],gold,.044)}
+ compass(0,1.51,m.needle,.02,.52)
+ }else if(n===2){
+ coil(0,.02,0,2.26,.70,9);
+ for(let q of [1,4,7]){
+ let x=-1.13+(q+.25)*2.26/9;
+ arr([x-.02*current,.34*current,.75],[x+.02*current,-.34*current,.75],gold,.034,.42)
+ }
+ arr([-1.77*current,.02,0],[1.77*current,.02,0],blue,.045);
+ for(let k of [-1,1])label3(k*current>0?'N':'S',[k*1.45,.71,0],k*current>0?red:blue);
+ 
+ compass(2.07,0,m.needle,.01,.36)
+ }else if(n===3||n===4||n===6){
+ let mag=n===3?sgn:1;
+ for(let side of [-1,1]){
+ cube(side*2,0,0,.65,2.1,1.78,side*mag===-1?'#dc5750':'#3e89c9');
+ cube(side*2,-1.14,0,.84,.18,2.02,'#688698');
+ label3(side*mag===-1?'N':'S',[side*2,0,.92])
+ }
+ for(let y of [-.66,0,.66])arr([-1.67*mag,y,-.68],[1.67*mag,y,-.68],blue,.018,-.22);
+ if(n===3){
+ let y=j===4?.1:m.fx*.47*(1-exp(-6*m.age));
+ rod([0,y,-1.28],[0,y,1.28],.105,copper,16);
+ if(current)arr([.22,y,-.96*current],[.22,y,.96*current],gold,.043,.6);
+ if(current||j===4){let sign=j===4?1:m.fx;
+ arr([0,y,.32],[0,y+.87*sign,.32],j===4?mint:red,.044,.9);label3(j===4?'v':'F',[.26,y+.86*sign,.32],j===4?mint:red)}
+ if(j===4){label3('−',[0,y,1.39],blue);label3('+',[0,y,-1.39],red)}
+ }else{
+ let d=[-sin(a),cos(a),0],normal=[cos(a),sin(a),0];
+ rod([0,0,-1.39],[0,0,1.38],.045,steel,10);
+ for(let k of [-1,1]){
+ let pt=scale(d,.98*k);rod(plus(pt,[0,0,-.91]),plus(pt,[0,0,.91]),.066,k>0?gold:purple,10);
+ rod(plus(scale(d,.98),[0,0,.91*k]),plus(scale(d,-.98),[0,0,.91*k]),.052,copper,10);
+ if(n===6&&!m.still){let p=plus(pt,[0,0,.97]);arr(p,plus(p,scale(normal,-.67*k)),red,.033,1)}
+ }
+ arr([0,0,.78],plus(scale(normal,.89),[0,0,.78]),mint,.038,.9);
+ }
+ }else if(n===5){
+ let x=-2.03+1.50*m.pos;
+ if(j!==5){compass(2.53,0,m.needle,.04,.45);
+ rod([2.53,-1.34,0],[2.53,-.115,0],.065,'#7c9aab',10);
+ cube(2.53,-1.38,0,.49,.09,.49,'#547286')}
+ 
+ bar(x,.06,0,1.62,.62);coil(1.31,.06,0,1.20,.69,7);
+ if(abs(m.rate)>.001)arr([x-.40*Math.sign(m.rate),.75,0],[x+.40*Math.sign(m.rate),.75,0],mint,.04);
+ let reading=m.emf/.67;
+ cube(.23,-.88,1.02,1.63,.66,.28,'#34586d');
+ cube(.23,-.87,1.18,1.45,.54,.035,'#e1ecdc',0,.19);
+ let a0=reading*1.02;
+ rod([.23,-1.08,1.22],[.23+.46*sin(a0),-1.08+.46*cos(a0),1.22],.022,'#bf3d39',7,1);
+ for(let k of [-1,1])route([[1.31+k*.6,.75,0],[1.31+k*.6,.79,-.67],[1.31+k*.6,-1.01,-.67],[.23+k*.73,-1.01,.96]],.022,k===1?'#ed7267':'#79c1ee',-.2);
+ if(j===5){
+ for(let q of [-1,1])route([[.23+.72*q,-.83,1.08],[.23+.98*q,-.83,1.08],[.23+.98*q,-.13,1.08],[.23+.38*q,-.13,1.08]],.025,q>0?'#ed7267':'#79c1ee');
+ rod([-.15,-.13,1.08],[.61,-.13,1.08],.109,'#ffe0a6',12,1);
+ for(let x of [-.04,.04,.16,.50])rod([x,-.13,1.08],[x+.04,-.13,1.08],.114,'#9b483b',12,1.25);
+ if(abs(m.emf)>.001)arr([-.28,.20,1.14],[.73,.20,1.14],gold,.04,1.2);
+ label3('R',[.23,.47,1.12],gold)
+ }
+ label3('Voltímetro',[.23,-1.35,1.2],ink)
+ }
+ return {polys,tags}
+}
+
+/* Observación y esquemas físicos */
+function rect(g,x,y,w,h,col){g.fillStyle=col;g.fillRect(x,y,w,h)}
+function write(g,str,x,y,sz=26,col=ink,align='left',bold=true){g.font=(bold?'bold ':'')+sz+'px Arial, DejaVu Sans, sans-serif';g.textAlign=align;g.textBaseline='middle';g.fillStyle=col;g.fillText(String(str),x,y)}
+function center(g,str,x,y,sz=26,col=ink){write(g,str,x,y,sz,col,'center')}
+function path(g,p,col,w=2,fill){g.beginPath();p.forEach(([x,y],j)=>j?g.lineTo(x,y):g.moveTo(x,y));if(fill){g.closePath();g.fillStyle=fill;g.fill()}if(col){g.strokeStyle=col;g.lineWidth=w;g.stroke()}}
+function line(g,x,y,X,Y,col=steel,w=2){path(g,[[x,y],[X,Y]],col,w)}
+function disc(g,x,y,r,col,stroke,w=2){g.beginPath();g.arc(x,y,r,0,TAU);if(col){g.fillStyle=col;g.fill()}if(stroke){g.lineWidth=w;g.strokeStyle=stroke;g.stroke()}}
+function arrow(g,x,y,X,Y,col,w=4,h=15){let a=atan2(Y-y,X-x);line(g,x,y,X,Y,col,w);for(let d of [-.50,.50])line(g,X,Y,X-h*cos(a+d),Y-h*sin(a+d),col,w)}
+function dash(g,x,y,X,Y,c=steel){g.setLineDash([6,8]);line(g,x,y,X,Y,c,2);g.setLineDash([])}
+function tip(g,x,y,w,tag,val,col){
+ rect(g,x,y,w,91,panel);write(g,tag,x+17,y+24,21,muted);write(g,val,x+17,y+59,27,col)
+}
+function world(c,m){
+ let g=c.getContext('2d'),yaw=m.s.yaw,pitch=m.s.pitch,ct=cos(pitch),st=sin(pitch),cy=cos(yaw),sy=sin(yaw);
+ let k=[m.j===3?118:144,145,143,147,149,134,148][m.n];
+ function P([x,y,z]){
+ let X=x*cy-z*sy,Z=x*sy+z*cy,w=Z*ct+y*st,r=k/(1-w/16);
+ return [450+r*X,304+r*(st*Z-ct*y),w]
+ }
+ let grad=g.createLinearGradient(0,0,0,600);grad.addColorStop(0,'#0e2638');grad.addColorStop(1,'#214658');g.fillStyle=grad;g.fillRect(0,0,900,600);
+ let level=m.n===0?-.29:-1.45;
+ for(let j=-10;j<=10;j++){path(g,[P([j*.5,level,-5]),P([j*.5,level,4])],grid,1.3);path(g,[P([-5,level,j*.5]),P([5,level,j*.5])],grid,1.3)}
+ let {polys,tags}=table(m);
+ let fs=polys.map(({v,c,k,order})=>{let p=v.map(P);return [p.reduce((t,v)=>t+v[2],0)/p.length+order,p,c,k]});
+ for(let [,p,c,k] of fs.sort((v,u)=>v[0]-u[0])){path(g,p,c,.85,c);if(k<1)path(g,p,null,0,'rgba(3,14,23,'+(1-k)+')')}
+ for(let [str,p,col] of tags){let [x,y]=P(p);center(g,str,x,y,str.length>2?25:34,col)}
+ rect(g,0,0,900,71,'#10293bef');write(g,'MESA 3D     /     '+stories[m.n].topic.toUpperCase(),27,36,21,muted);
+ let legend=[
+ 'Punta roja  ·  Norte de la brújula','Amarillo  ·  Corriente convencional',
+ m.j===0?'Sin corriente en el hilo':m.j<3?'Azul  ·  Campo      Amarillo  ·  Corriente':'Azul  ·  Campo      Amarillo  ·  Corriente',
+ m.j===4?'Verde  ·  Movimiento impuesto':'Rojo  ·  Fuerza sobre el cable',
+ 'Verde  ·  Perpendicular al marco',
+ m.j===5?'R  ·  Resistencia      Amarillo  ·  Corriente':'Rojo  ·  Norte      Azul  ·  Sur',
+ 'Rojo  ·  Velocidad      Verde  ·  Normal'
+ ][m.n];
+ rect(g,0,548,900,52,'#10293be8');center(g,legend,450,574,23,ink)
+}
+function compass2(g,x,y,r,a){
+ disc(g,x,y,r,'#153346',gold,5);
+ for(let i=0;i<16;i++){let b=i*PI/8;line(g,x+cos(b)*r*.83,y-sin(b)*r*.83,x+cos(b)*r*.94,y-sin(b)*r*.94,steel,2)}
+ for(let k of [-1,1])path(g,[[x+sin(a)*.18*r,y+cos(a)*.18*r],[x+cos(a)*.83*r*k,y-sin(a)*.83*r*k],[x-sin(a)*.18*r,y-cos(a)*.18*r]],null,0,k>0?'#ff6057':ink);
+ disc(g,x,y,r*.084,gold)
+}
+function mapField(g,m){
+ let cx=444,cy=300,r=m.j===3?106:119;
+ for(let i=-5;i<=5;i++)for(let j=-3;j<=3;j++){
+ let x=i*.57,y=j*.525,ang=compassField(x,y,m);
+ if(m.j&&abs(x)<1.07&&abs(y)<.35)continue;
+ let a=cx+x*r,b=cy-y*r;
+ arrow(g,a-20*cos(ang),b+20*sin(ang),a+20*cos(ang),b-20*sin(ang),blue,3.8,13)
+ }
+ if(m.j)for(let k of [-1,1]){rect(g,cx+(k-1)*60,cy-35,120,70,k*m.sgn===1?'#bd4241':'#2c70a9');center(g,k*m.sgn===1?'N':'S',cx+k*65,cy,30)}
+ let ang=m.needle;compass2(g,cx+m.cx*r,cy-m.cy*r,m.j===3?47:53,ang);
+ center(g,'La aguja se orienta según el campo local.',450,557,25,mint)
+}
+function circuit(g,m){
+ let sign=m.j===2?-1:1;
+ write(g,'Tramo superior de cobre, ampliado',45,105,24,ink);
+ rect(g,44,154,812,163,'#694633');
+ for(let i of range(10))for(let j of range(2)){let x=88+i*80,y=184+j*103;disc(g,x,y,19,'#be8146');center(g,'+',x,y-1,24,ink)}
+ for(let j of range(10)){let x=63+((j*79+7900-m.age*66*m.current)%790+790)%790;disc(g,x,236,16,blue);center(g,'−',x,235,24,bg)}
+ if(m.current){center(g,sign>0?'+':'−',61,131,30,sign>0?red:blue);center(g,sign>0?'−':'+',834,131,30,sign>0?blue:red)}
+ if(m.current){
+ for(let [y,sg,c] of [[378,sign,gold],[458,-sign,blue]])arrow(g,629-164*sg,y,629+164*sg,y,c,7,23);
+ }else for(let y of [378,458])center(g,'Sin transporte neto',632,y,25,muted);
+ write(g,'Corriente convencional',44,378,25,gold);write(g,'Deriva de electrones',44,458,25,blue);
+ center(g,'Los iones del metal permanecen en la red.',450,550,24,ink)
+}
+function wire(g,m){
+ if(m.j<3){
+ let cx=441,cy=283;
+ for(let r of [78,136,194]){
+ disc(g,cx,cy,r,null,m.current?'#4688a6':grid,2);
+ if(m.current)for(let j=0;j<4;j++){
+ let a=j*PI/2+.24,b=a+m.current*.24;
+ arrow(g,cx+r*cos(a),cy-r*sin(a),cx+r*cos(b),cy-r*sin(b),blue,4.7,15)
+ }}
+ disc(g,cx,cy,42,copper);center(g,m.current>0?'•':m.current<0?'×':'0',cx,cy-1,m.current?58:32,bg);
+ compass2(g,cx,cy+164,51,m.needle);write(g,'Brújula',539,452,23,muted);line(g,499,449,526,450,muted,2);
+ center(g,m.current?m.current>0?'Punto  ·  La corriente sale hacia ti.':'Aspa  ·  La corriente se aleja de ti.':'Cable visto desde arriba  ·  Corriente nula',450,552,25,mint)
+ }else{
+ let s=m.current;
+ for(let k of [-1,1]){
+ let path1=range(65).map(i=>{let t=PI*i/64;return [450+316*cos(t),290-k*196*sin(t)]});
+ path(g,path1,blue,3);arrow(g,450+s*39,290-k*194,450-s*39,290-k*194,blue,4)
+ }
+ for(let i=0;i<9;i++){g.beginPath();g.ellipse(250+i*50,290,24,100,-.10,0,TAU);g.strokeStyle=copper;g.lineWidth=7;g.stroke()}
+ arrow(g,450-252*s,290,450+252*s,290,mint,7,23);
+ for(let k of [-1,1]){let n=k*s>0;disc(g,450+k*316,290,43,n?'#c74144':'#2e6daa');center(g,n?'N':'S',450+k*316,290,37)}
+ for(let i of [1,4,7])arrow(g,250+50*i-4*s,290-44*s,250+50*i+4*s,290+44*s,gold,6,18);
+ center(g,s===1?'La corriente baja por delante.':'La corriente sube por delante.',450,539,26,gold);
+ center(g,'En el interior se suman los campos de las vueltas.',450,576,22,mint)
+ }
+}
+function fieldBars(g,l,r,y,m,mag){
+ for(let k of [-1,1]){let x=k<0?l:r;rect(g,x-36,y-156,72,312,k*mag===-1?'#c94445':'#337bb7');center(g,k*mag===-1?'N':'S',x,y,35)}
+ for(let j=-2;j<=2;j++)arrow(g,450-269*mag,y+62*j,450+269*mag,y+62*j,blue,3.3,15)
+}
+function force(g,m){
+ fieldBars(g,132,768,273,m,m.sgn);
+ disc(g,450,273,48,copper,bg,4);
+ if(m.j===4){
+ center(g,'−',450,270,45,bg);arrow(g,450,220,450,91,mint,9,25);write(g,'v',475,120,30,mint);
+ center(g,'Extremo próximo −     ·     Extremo lejano +',450,487,25,ink);
+ center(g,'La barra sube. Los electrones se acercan a ti.',450,546,24,mint)
+ }else{
+ center(g,m.current>0?'•':m.current<0?'×':'0',450,271,53,bg);
+ if(m.current){arrow(g,450,273-m.fx*56,450,273-m.fx*177,red,9,22);write(g,'F',474,273-m.fx*158,29,red)}
+ center(g,m.current>0?'Punto  ·  Corriente hacia ti':m.current<0?'Aspa  ·  Corriente hacia el fondo':'Corriente nula',450,490,25,gold);
+ center(g,m.fx>0?'La fuerza apunta hacia arriba.':m.fx<0?'La fuerza apunta hacia abajo.':'El campo sigue presente.',450,548,25,mint)
+ }
+}
+function opening(g,m){
+ let h=276*abs(cos(m.a)),cx=447,cy=272;
+ for(let i=-3;i<=3;i++)for(let j=-2;j<=2;j++){
+ let x=cx+i*72,y=cy+j*57,ins=abs(x-cx)<232&&abs(y-cy)+.01<h/2;
+ disc(g,x,y,12,null,ins?blue:grid,2.4);disc(g,x,y,4.2,ins?blue:steel)
+ }
+ if(h>0.1)rect(g,cx-230,cy-h/2,460,h,'#6fedcb1c');
+ if(h<2)line(g,cx-230,cy,cx+230,cy,copper,9);else{g.strokeStyle=copper;g.lineWidth=8;g.strokeRect(cx-230,cy-h/2,460,h)}
+ center(g,'Cada punto representa campo hacia ti.',450,463,23,muted);
+ tip(g,33,492,258,'Área real','100 %',gold);tip(g,307,492,267,'Área proyectada',fmt(100*abs(m.flux),2)+' %',mint);tip(g,590,492,277,'Flujo con signo',fmt(m.flux*100,2)+' %',blue)
+}
+function induction(g,m){
+ let x=278,y=265,phi=m.flux,e=m.emf,sg=e/.66;
+ center(g,'Voltímetro',134,85,23,ink);
+ if(m.j!==5){
+ center(g,'Brújula',694,78,23,ink);
+ compass2(g,694,194,88,m.needle);
+ }else{
+ center(g,'Resistencia',697,78,23,ink);
+ rect(g,613,178,166,45,'#f1cb80');center(g,'R',695,200,26,bg);
+ line(g,565,200,613,200,muted,5);line(g,779,200,828,200,muted,5);
+ if(abs(e)>.001){arrow(g,612,146,780,146,gold,7,19);center(g,'Corriente',698,259,23,gold)}
+ else center(g,'Sin corriente',698,259,23,muted)
+ }
+ 
+ for(let i=-6;i<=6;i++){
+ let a=i*.178;line(g,x+142*sin(a),y-142*cos(a),x+158*sin(a),y-158*cos(a),i?steel:ink,i?3:6)
+ }
+ center(g,'−',x-185,y-67,39,red);center(g,'+',x+185,y-67,36,blue);center(g,'0',x,86,21,ink);
+ arrow(g,x,y,x+146*sin(sg*1.03),y-146*cos(sg*1.03),gold,7,14);disc(g,x,y,12,steel);
+ write(g,'Flujo',47,335,23,blue);rect(g,223,323,607,25,grid);rect(g,223,323,607*phi,25,blue);
+ let x0=225,x1=829,Y=439,W=x1-x0;
+ write(g,'Tensión',47,439,23,gold);line(g,x0,Y,x1,Y,wireColor,2);line(g,x0,Y-66,x0,Y+65,grid,2);
+ let t=m.mov?m.t:1,pts=range(161).map(i=>{let z=t*i/160,u=.5-.5*cos(PI*z),p=m.away?1-u:u;
+ let e=m.mov?-1.76*p*(m.away?-1:1)*.5*PI*sin(PI*z)/m.duration:0;return [x0+z*W,Y-e*100]});
+ path(g,pts,gold,4);disc(g,x0+W*t,Y-e*100,6,mint);
+ center(g,m.mov?'Duración del recorrido  ·  '+fmt(m.duration,2)+' s':'El flujo permanece constante.',449,535,23,muted);
+ center(g,m.j===5?'Circuito cerrado  ·  '+(abs(m.emf)>.001?'Circula corriente':'Sin corriente'):'Voltímetro ideal  ·  Circuito abierto',450,574,22,mint)
+}
+const wireColor='#8cabb7';
+function generator(g,m){
+ let x=214,y=263,r=119,a=m.a,xx=493,yy=253;
+ for(let i=-2;i<=2;i++)arrow(g,31,y+72*i,401,y+72*i,blue,2.8,13);
+ g.setLineDash([5,7]);disc(g,x,y,r,null,steel,2);g.setLineDash([]);
+ let d=[-sin(a),-cos(a)],normal=[cos(a),-sin(a)];
+ line(g,x-r*d[0],y-r*d[1],x+r*d[0],y+r*d[1],copper,9);arrow(g,x,y,x+99*normal[0],y+99*normal[1],mint,6.4,19);
+ for(let k of [-1,1]){
+ let u=x+k*r*d[0],v=y+k*r*d[1];
+ if(!m.still)arrow(g,u,v,u-79*k*normal[0],v-79*k*normal[1],red,7,16);
+ disc(g,u,v,13,k===1?gold:purple,bg,3)}
+ disc(g,x,y,7,ink);
+ center(g,'Vista desde el eje',x,460,24,ink);
+ const X=t=>xx+351*t/TAU,Y=v=>yy-124*v;
+ for(let j=0;j<5;j++){let px=X(j*PI/2);line(g,px,yy-125,px,yy+125,grid,1.5);center(g,90*j+'°',px,406,17,muted)}
+ for(let j of [-1,0,1])line(g,xx,Y(j),X(TAU),Y(j),j?grid:steel,1.5);
+ for(let [f,c] of [[cos,blue],[t=>m.still?0:sin(t),gold]])path(g,range(201).map(i=>[X(TAU*i/200),Y(f(TAU*i/200))]),c,4);
+ let px=X(a);dash(g,px,108,px,390,ink);
+ let t0=max(0,a-.46),t1=min(TAU,a+.46);
+ if(!m.still)line(g,X(t0),Y(cos(a)-(t0-a)*sin(a)),X(t1),Y(cos(a)-(t1-a)*sin(a)),mint,4.5);
+ disc(g,px,Y(cos(a)),6,blue,ink,1.5);disc(g,px,Y(m.still?0:sin(a)),6,gold,ink,1.5);
+ center(g,'Flujo',559,83,23,blue);center(g,'Tensión',748,83,23,gold);
+ center(g,m.still?'Eje detenido':'Verde  ·  Pendiente del flujo',665,460,21,mint);
+ tip(g,28,491,253,'Ángulo',fmt(m.s.a)+'°',ink);tip(g,295,491,263,'Flujo relativo',fmt(100*m.flux,2)+' %',blue);tip(g,571,491,299,'Tensión inducida',fmt(m.emf,2)+' V',gold)
+}
+function plot(c,m){
+ let g=c.getContext('2d');rect(g,0,0,900,600,bg);write(g,['MAPA DEL CAMPO   /   DESDE ARRIBA','DENTRO DEL CONDUCTOR',m.j<3?'SECCIÓN DEL HILO   /   DESDE ARRIBA':'CAMPO DE LA BOBINA','VISTA DESDE EL EXTREMO DEL CABLE','MARCO VISTO DESDE EL POLO SUR','TENSIÓN INDUCIDA   /   ESCALA RELATIVA','VELOCIDAD DEL METAL Y CURVAS RELATIVAS'][m.n],32,36,22,muted);
+ [mapField,circuit,wire,force,opening,induction,generator][m.n](g,m)
+}
+
+/* Aprendizaje por observación */
+function describe(m){
+ let {n,j,s,current,sgn}=m,step=stories[n].steps[j],action=step[1],t=step[2],legend='',value='';
+ if(n===0){legend=j?'El imán y la Tierra contribuyen al campo.':'La aguja se orienta hacia el norte de la mesa.';value=j===3?'Posición de la brújula  '+fmt(s.a)+'°':j===1?'Polo norte cerca':j===2?'Polo sur cerca':'Solo la Tierra'}
+ if(n===1){legend=current?'En el exterior, la corriente convencional va de + a −.':'Circuito abierto. Los electrones siguen en el metal.';value=current?'Lámpara encendida':'Lámpara apagada'}
+ if(n===2){legend=j<3?'El pulgar derecho sigue la corriente convencional.':'Cada vuelta aporta campo en el interior.';value=j<3?current===1?'Sale de la mesa':current===-1?'Entra en la mesa':'Sin corriente':current===1?'Norte a la derecha':'Norte a la izquierda'}
+ if(n===3){legend=j===4?'El movimiento del metal separa las cargas.':'El campo del imán va de N a S en el hueco.';value=j===4?'Barra en movimiento':m.fx?'Fuerza hacia '+(m.fx>0?'arriba':'abajo'):'Fuerza nula'}
+ if(n===4){
+  legend='El ángulo se mide entre el campo y la normal.';value=fmt(s.a)+'°   ·   Flujo '+fmt(100*m.flux,2)+' %';
+  if(s.inspect){action='Has elegido '+fmt(s.a)+'°. Fíjate en el área proyectada del marco.';t='Desde la dirección del campo se ve el '+fmt(100*abs(m.flux),2)+' % de la abertura. '+(s.a>90?'La normal apunta hacia el lado contrario. Por eso el flujo es negativo.':s.a===90?'El campo es paralelo al plano. El flujo vale cero.':'El flujo es positivo con la orientación elegida.')}
+ }
+ if(n===5){
+  legend=!m.mov?'Imán quieto. El flujo ya no cambia.':m.t>=1?'Al terminar el movimiento la aguja regresa a cero.':m.away?'El flujo disminuye al alejar el imán.':'El flujo aumenta al acercar el imán.';
+  value='Tensión '+(abs(m.emf)<.001?'nula':m.emf>0?'positiva':'negativa')+(j===5?(abs(m.emf)>.001?'  ·  Hay corriente':'  ·  Sin corriente'):'');
+ }
+ if(n===6){
+  legend=m.still?'Espira inmóvil en un campo constante.':m.auto&&!s.frozen?'Giro a cámara lenta. Un ciclo real dura 20 ms.':'Instantánea del giro. El eje tiene velocidad.';
+  value='Flujo '+fmt(100*m.flux)+' %   ·   '+fmt(m.emf,2)+' V';
+  if(m.still){action='Has frenado la espira. Prueba a reanudar el giro en esta misma posición.';t='Con el eje detenido y el campo constante, el flujo permanece fijo. La tensión inducida es cero en cualquier postura. El selector muestra otras posiciones de reposo y omite el intervalo entre ellas.'}
+  else if(s.inspect||m.auto&&s.frozen){
+   let a=s.a===360?0:s.a,at=[0,45,90,180,270].indexOf(a);
+   action='Instantánea del giro a '+fmt(s.a)+'°. Mira las velocidades rojas y la pendiente verde.';
+   t=at>=0?stories[6].steps[at][2]:'El flujo '+(m.emf>0?'disminuye':'aumenta')+' en este instante. La tensión inducida es '+(m.emf>0?'positiva':'negativa')+' con la referencia elegida. Compara 0° y 90° y sigue el conductor amarillo.';
+   if(a===5||a===85)t='De 0° a 5° el flujo baja del 100 % al 99,62 %. De 85° a 90° baja del 8,72 % al 0 %. El segundo cambio de flujo es casi 23 veces mayor para el mismo giro en el mismo tiempo.'
+  }
+ }
+ return {action,t,legend,value}
+}
+function notice(v=''){txt('notice',v);$('notice').hidden=!v}
+function quiet(){if(voice&&window.speechSynthesis)window.speechSynthesis.cancel();voice=null;txt('speak','Escuchar')}
+try{if(window.speechSynthesis)window.speechSynthesis.getVoices()}catch{}
+function speak(){
+ if(voice){quiet();return}
+ let speech=window.speechSynthesis;
+ if(!speech||!window.SpeechSynthesisUtterance){notice('La lectura en voz alta no está disponible en este navegador. El texto se encuentra bajo la escena.');return}
+ let voices=speech.getVoices(),esp=voices.find(v=>v.localService&&v.lang==='es-ES')||voices.find(v=>v.localService&&v.lang.startsWith('es'));
+ if(!esp){notice('Para escuchar la explicación se necesita una voz local en español. También puedes leer el texto bajo la escena.');return}
+ let m=model(),d=describe(m),u=new SpeechSynthesisUtterance((stories[m.n].title+' '+d.action+' '+d.t).replaceAll('°',' grados').replaceAll('V.',' voltios.'));
+ u.voice=esp;u.lang=esp.lang;u.rate=.94;voice=u;txt('speak','Detener voz');
+ u.onend=u.onerror=()=>{if(voice===u){voice=null;txt('speak','Escuchar')}};speech.speak(u)
+}
+function btn(id,str,pressed=false){return '<button id="'+id+'" '+(pressed?'aria-pressed="true"':'')+'>'+str+'</button>'}
+function controls(){
+ let m=model(),{n,j}=m,extra='',slider=n===4||n===6||n===0&&j===3;
+ if(slider)extra='<label for="angle">'+(n===0?'Posición':'Ángulo')+'</label><input id="angle" type="range" min="0" max="'+(n===4?180:360)+'" step="1" value="'+state.a+'"><strong id="degrees"></strong>';
+ if(n===5&&m.mov)extra=btn('play','Congelar imagen')+btn('redo','Repetir ensayo')+'<span class="small">Cada ensayo empieza desde la posición indicada.</span>';
+ if(n===6)extra+=btn('brake',m.still?'Reanudar giro':'Frenar el eje')+btn('play',m.auto&&!state.frozen?'Congelar imagen':'Animar giro');
+ $('playrow').hidden=!extra;set('playrow',extra);
+ if(slider)$('angle').oninput=e=>seek(+e.target.value);
+ if(n===5&&m.mov){bind('play',freeze);bind('redo',()=>change(5,j))}
+ if(n===6){
+  bind('brake',stopAxis);
+  bind('play',()=>{if(model().still)state.brake=false;if(state.step===5)state.frozen=!state.frozen;else{let a=state.a;change(6,5);state.a=a}state.inspect=false;syncText();paint()})
+ }
+}
+function syncText(){
+ let m=model(),{n,j}=m,d=describe(m),ch=stories[n];
+ txt('status',state.inspect?'Exploración libre':'Paso '+(j+1)+' de '+ch.steps.length);
+ txt('message',d.action);txt('notes',d.t);
+ if(n===6){
+ txt('brake',m.still?'Reanudar giro':'Frenar el eje');
+ txt('play',m.auto&&!state.frozen?'Congelar imagen':'Animar giro');$('play').disabled=m.still;
+ }
+ for(let i=0;i<ch.steps.length;i++)$('act'+i).setAttribute('aria-pressed',j===i&&!state.inspect);
+ if(n===5&&m.mov)txt('play',m.t>=1?'Repetir movimiento':state.frozen?'Continuar':'Congelar imagen')
+}
+function paint(){
+ let m=model(),d=describe(m);
+ world($('world'),m);plot($('plot'),m);txt('legend',d.legend);txt('readout',d.value);
+ if((m.n===0&&m.j===3||m.n===4||m.n===6)&&$('angle')){$('angle').value=round(state.a);txt('degrees',fmt(state.a,0)+'°')}
+ if(m.n===5&&m.mov&&m.t>=1)txt('play','Repetir movimiento');
+}
+function render(){
+ let {n,j}=model(),ch=stories[n];$('lab').hidden=false;$('guide').hidden=true;txt('teacher','Guía de clase');notice();
+ set('nav',stories.map((v,i)=>btn('station'+i,'<span>0'+(i+1)+'</span>'+v.tab,n===i)).join(''));
+ stories.forEach((v,i)=>bind('station'+i,()=>change(i)));
+ txt('kicker','Experimento 0'+(n+1)+'  /  '+ch.topic);txt('title',ch.title);
+ set('try',ch.steps.map((v,i)=>btn('act'+i,v[0],j===i)).join(''));ch.steps.forEach((v,i)=>bind('act'+i,()=>change(n,i)));
+ txt('focus',ch.focus);set('prompt','<b>Para la clase.</b> '+ch.prompt);set('depth','<p>'+ch.depth+'</p>');$('math').open=false;
+ let [q,ans,right,reason]=ch.quiz;
+ txt('question',q);set('choices',ans.map((t,i)=>btn('check'+i,t)).join(''));txt('feedback','');
+ ans.forEach((v,i)=>bind('check'+i,()=>{ans.forEach((_,k)=>$('check'+k).className=k===i?(i===right?'good':'bad'):'');let ok=i===right;$('feedback').className=ok?'callout':'hint';txt('feedback',(ok?'Correcto. ':'Vuelve a probar. ')+reason)}));
+ $('prev').disabled=!n&&!j;txt('next',j+1===ch.steps.length?n===6?'Volver al inicio':'Experimento siguiente →':'Paso siguiente →');
+ txt('advance',n<6?'Ir a '+stories[n+1].tab+' →':'Abrir guía de clase');
+ $('world').setAttribute('aria-label','Vista 3D de '+ch.tab+'. Arrastra para girar la escena.');
+ $('plot').setAttribute('aria-label',ch.title+' '+ch.steps[j][2]);
+ controls();syncText();paint()
+}
+function run(t){
+ requestAnimationFrame(run);
+ if(activeVR||$('lab').hidden||document.hidden){lastFrame=0;return}
+ if(!lastFrame)lastFrame=t;
+ if(t-lastFrame<39)return;
+ let dt=min(.12,(t-lastFrame)/1000);lastFrame=t;
+ if(advanceTime(dt))paint()
+}
+function guide(){
+ quiet();notice();$('lab').hidden=true;$('guide').hidden=false;txt('teacher','Volver a la mesa');
+ set('guide','<section><div class="tag">Propuesta de aula · 2 sesiones de 50 minutos</div><h2>Primero observa. Después ponle nombre.</h2><p>Elige una posición y pide una predicción. Cambia una sola cosa. Antes de leer la explicación, pide que describan la diferencia con sus palabras. Puedes pulsar «Escuchar» si hay una voz española local disponible.</p>'+
+ '<h3>Sesión 1 · ¿Cómo conseguimos movimiento?</h3><ol><li><b>10 minutos.</b> Imán. Pon la brújula en diferentes posiciones. Pregunta si la Tierra deja de generar campo al acercar un imán.</li><li><b>10 minutos.</b> Corriente. Abre y cierra el circuito. La lámpara permite distinguir la tensión de la pila y la circulación de carga.</li><li><b>12 minutos.</b> Electroimán. Predice antes de invertir la corriente. Enrolla mentalmente el cable y señala los polos de la bobina.</li><li><b>13 minutos.</b> Motor. Cambia solo una cosa cada vez. ¿Cómo consigues que la fuerza vuelva a apuntar en el sentido original?</li><li><b>5 minutos.</b> Dibuja la cadena desde la pila hasta el desplazamiento del cable. Identifica qué suministra la energía.</li></ol>'+
+ '<h3>Sesión 2 · ¿Cómo conseguimos tensión?</h3><ol><li><b>10 minutos.</b> Usa una cartulina con una ventana recortada. Compara la superficie real y la que se ve al girarla.</li><li><b>15 minutos.</b> Inducción. Acerca, detén y aleja el imán. Pregunta por separado si hay campo, flujo, tensión y corriente. Repite con una resistencia.</li><li><b>15 minutos.</b> Alternador. En la vista desde el eje, sigue el punto amarillo por 0°, 90°, 180° y 270°. Compara congelar la imagen con frenar físicamente el eje.</li><li><b>10 minutos.</b> Pasad de las palabras a Φ = BA cos θ y a e = −N dΦ/dt. Pedid una explicación del máximo de tensión cuando el flujo cruza el cero.</li></ol>'+
+ '<div class="callout"><b>Pregunta final.</b> Una espira fija a 0° está junto a un electroimán. Si aumenta la corriente de este, ¿puede aparecer tensión? Sí. El área y el ángulo permanecen fijos, pero cambia el campo que atraviesa la espira.</div></section>'+
+ '<section><h2>Un giro de 5° en dos posiciones</h2><p>En el alternador, mueve el deslizador a 0° y después a 5°. El flujo pasa del 100 % al 99,62 %. Prueba ahora 85° y 90°. Pasa del 8,72 % al 0 %. La espira ha girado lo mismo en el mismo tiempo y, en el segundo tramo, el cambio de flujo es casi 23 veces mayor. Eso explica la diferencia en la tensión media.</p><p>Para hablar de un instante, imagina cada vez un tramo más pequeño. A 0° la curva es horizontal. A 90° tiene su mayor inclinación. Prueba «Frenar el eje» a 90° para distinguir la posición de la velocidad.</p></section>'+
+ '<section><div class="tag">Puntos de apoyo</div><h2>Palabras que conviene separar</h2><h3>Campo eléctrico y campo magnético</h3><p>El campo eléctrico puede ejercer fuerza sobre una carga en reposo. Para que el campo magnético ejerza fuerza sobre una carga puntual, esta debe moverse y tener velocidad perpendicular al campo al menos en parte. Un imán permanente en reposo también responde a otro imán por su momento magnético.</p>'+
+ '<h3>De dónde viene el magnetismo del imán</h3><p>Los electrones tienen un momento magnético ligado a su espín y a su movimiento orbital. En un material ferromagnético muchos momentos se ordenan en regiones llamadas dominios. Al imantarse, puede quedar una orientación neta. El espín es una propiedad cuántica. Dibujar un electrón como una bolita que gira sobre sí misma puede inducir a error.</p>'+
+ '<h3>Qué miden los instrumentos</h3><p>La brújula gira según el campo local. Un voltímetro ideal puede medir tensión sin extraer corriente. Un amperímetro mide corriente y forma parte del camino de la carga. Las flechas de los campos representan una magnitud en cada punto. El flujo compara el campo con una superficie elegida.</p>'+
+ '<h3>La energía del generador</h3><p>Si la espira alimenta una carga, la corriente inducida origina un efecto que se opone al cambio. Para mantener el giro se necesita aportar trabajo. Una turbina, por ejemplo, puede proporcionarlo. En el modelo del alternador se observa la tensión en vacío.</p></section>'+
+ '<section><h2>Uso sin gafas y en realidad virtual</h2><p>Abre el archivo en el ordenador. Arrastra la mesa 3D y emplea «Centrar 3D» para recuperar el encuadre. «Proyectar» aprovecha la pantalla completa. Los botones de cada experiencia permiten saltar a un ensayo concreto. El movimiento de la cámara no modifica el experimento.</p><p>Para el visor, publica el archivo en HTTPS, por ejemplo en GitHub Pages. Ábrelo en un navegador de gafas compatible con WebXR y pulsa «Entrar en RV». Apunta con el mando y pulsa el gatillo. La mesa se encuentra debajo del panel. Desde el visor puedes recorrer los siete experimentos. Las preguntas autocorregibles, la lectura en voz alta y los detalles matemáticos se usan en pantalla.</p><div class="hint">Todo el recorrido es virtual. El giro, el ajuste de la brújula, la deriva electrónica y los desplazamientos se representan a escalas que permiten observarlos, sin pretender medir su duración real. Los ejemplos de 230 V corresponden solo a la simulación.</div>'+
+ '<h3>Para profundizar</h3><p><a target="_blank" rel="noopener" href="https://sciencedemonstrations.fas.harvard.edu/presentations/oersteds-experiment">Experimento de Ørsted · Harvard</a></p><p><a target="_blank" rel="noopener" href="https://www.feynmanlectures.caltech.edu/II_01.html">Electromagnetismo · Caltech</a></p><p><a target="_blank" rel="noopener" href="https://www.feynmanlectures.caltech.edu/II_17.html">Leyes de inducción · Caltech</a></p><button id="restart" class="primary" style="margin-top:17px">Empezar desde el imán</button></section>');
+ bind('restart',()=>{change(0);window.scrollTo(0,0)});window.scrollTo(0,0)
+}
+bind('teacher',()=>{if($('guide').hidden)guide();else{render();window.scrollTo(0,0)}});
+bind('prev',()=>stepBy(-1));bind('next',()=>stepBy(1));bind('speak',speak);
+bind('advance',()=>{if(state.page===6)guide();else{change(state.page+1);window.scrollTo(0,0)}});
+let drag=null;
+$('world').onpointerdown=e=>{drag=[e.clientX,e.clientY,state.yaw,state.pitch];$('world').setPointerCapture(e.pointerId)};
+$('world').onpointermove=e=>{if(!drag)return;state.yaw=clamp(drag[2]+.006*(e.clientX-drag[0]),-.98,.98);state.pitch=clamp(drag[3]+.005*(e.clientY-drag[1]),-.14,1.27);world($('world'),model())};
+$('world').onpointerup=$('world').onpointercancel=()=>drag=null;
+bind('center',()=>{let n=state.page;state.yaw=n===0 ? .12:n===2 ? .2:n===5?-.29:.39;state.pitch=n===0 ? .92:n===2 ? .62:.29;paint()});
+bind('project',async()=>{if(document.body.classList.contains('project')){document.body.classList.remove('project');txt('project','Proyectar');if(document.fullscreenElement)await document.exitFullscreen();return}document.body.classList.add('project');txt('project','Vista normal');try{await document.documentElement.requestFullscreen()}catch{notice('Vista ampliada. Usa el modo de pantalla completa de tu navegador para ocultar sus barras.')}});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){document.body.classList.remove('project');txt('project','Proyectar')}});
+
+/* Visor inmersivo. La mesa de instrumentos es geometría 3D real. */
+let xrBoard=null,xrChart=null,vrButtons=[],xrLast=0,desktop=null;
+function wrapVR(g,t,x,y,w,font,col,dy,maxLines=8){
+ let words=t.split(/\s+/),line='',i=0;
+ g.font='bold '+font+'px Arial, DejaVu Sans, sans-serif';
+ for(let item of words){
+ let next=line?line+' '+item:item;
+ if(line&&g.measureText(next).width>w){write(g,line,x,y+dy*i,font,col);i++;line=item;if(i>=maxLines)return i}
+ else line=next
+ }
+ if(line){write(g,line,x,y+dy*i,font,col);i++}return i
+}
+function boardDraw(){
+ if(!xrBoard){xrBoard=document.createElement('canvas');xrBoard.width=1600;xrBoard.height=880;xrChart=document.createElement('canvas');xrChart.width=900;xrChart.height=600}
+ const g=xrBoard.getContext('2d'),m=model(),{n,j}=m,ch=stories[n],d=describe(m);
+ rect(g,0,0,1600,880,bg);vrButtons=[];
+ function key(x,y,w,h,t,func,sel=false){rect(g,x,y,w,h,sel?mint:'#244b60');center(g,t,x+w/2,y+h/2,26,sel?bg:ink);vrButtons.push({x,y,w,h,fn:()=>{func();xrDirty=true}})}
+ stories.forEach((v,i)=>key(13+i*208,16,200,74,['Imán','Corriente','Bobina','Motor','Flujo','Inducción','Alternador'][i],()=>change(i),i===n));
+ key(1471,16,116,74,'Salir',()=>activeVR&&activeVR.end());
+ plot(xrChart,m);g.drawImage(xrChart,6,104,794,529);
+ line(g,805,121,805,634,grid,2);
+ write(g,'PASO '+(j+1)+' DE '+ch.steps.length+'    /    '+(m.s.inspect?'EXPLORACIÓN LIBRE':ch.steps[j][0].toUpperCase()),841,137,24,mint);
+ let h=wrapVR(g,ch.title,841,187,715,36,ink,44,3);
+ let yy=193+h*44;
+ let nt=wrapVR(g,d.t,841,yy,709,27,ink,35,10);
+ if(yy+nt*35<596)wrapVR(g,d.value,841,yy+nt*35+12,712,26,gold,33,2);
+ write(g,'Mira la mesa. Apunta con el mando y pulsa el gatillo.',30,686,25,muted);
+ if(n===6){key(1005,651,274,74,m.still?'Reanudar':'Frenar el eje',stopAxis);key(1291,651,293,74,m.auto&&!m.s.frozen?'Congelar':'Animar',()=>{if(m.auto&&!m.s.frozen)freeze();else{let a=state.a;change(6,5);state.a=a}})}
+ if(n===5&&m.mov)key(1061,651,490,74,m.t>=1?'Repetir':m.s.frozen?'Continuar':'Congelar imagen',()=>{if(m.t>=1)change(5,j);else freeze()});
+ if(n===4||n===0&&j===3){key(1005,651,270,74,'Girar −15°',()=>seek(state.a-15));key(1289,651,285,74,'Girar +15°',()=>seek(state.a+15))}
+ key(17,749,309,104,'Desde el inicio',()=>change(n,0));
+ key(338,749,326,104,'Atrás',()=>stepBy(-1));
+ key(676,749,475,104,j===ch.steps.length-1?(n===6?'Volver al imán':'Siguiente sala'):'Paso siguiente',()=>stepBy(1),true);
+ key(1162,749,422,104,'Repetir este paso',()=>change(n,j));
+ return xrBoard
+}
+
+function rgb(s){return [1,3,5].map(i=>parseInt(s.slice(i,i+2),16)/255)}
+function buildScene(o){
+ let data=[];
+ function square(a,b,c,d,col,tex=false){for(let [p,u,v] of [[a,0,0],[b,1,0],[c,1,1],[a,0,0],[c,1,1],[d,0,1]])data.push(...p,...col,tex?u:-1,v)}
+ function solid(x,y,z,w,h,d,c,rot=0){
+ let p=range(8).map(i=>{let u=((i&1)-.5)*w,v=(((i>>1)&1)-.5)*h;return [x+u*cos(rot)-v*sin(rot),y+v*cos(rot)+u*sin(rot),z+((i>>2)-.5)*d]}),co=rgb(c);
+ for(let [ids,m] of [[[2,3,7,6],1],[[4,5,7,6],.94],[[1,3,7,5],.66],[[0,2,6,4],.73],[[0,1,5,4],.47],[[0,2,3,1],.54]])square(...ids.map(i=>p[i]),co.map(t=>t*m))
+ }
+ solid(0,-1.61,0,12,.04,12,'#122b3b');solid(0,0,-4.25,12,6,.06,'#193748');solid(0,0,4.7,12,6,.06,'#193748');
+ for(let sign of [-1,1]){solid(sign*4.8,0,0,.1,6,9.5,'#183744');solid(sign*2.36,.32,-3.85,.06,3.8,.05,'#56bdaa');solid(sign*2.48,-.3,-1.48,.06,2.1,.06,'#4e8290');solid(sign*1.35,2.35,-1.5,.18,.04,5,'#a8dade')}
+ for(let a=-4;a<=4;a++){solid(a,-1.58,0,.012,.008,10,'#295361');solid(0,-1.58,a,10,.008,.012,'#295361')}
+
+ let shift=[-.83,-.80,-.81,-.83,-.85,-.83,-.85][o.n],sc=.333,level=o.n===0?-.26:-1.45;
+ let plane=shift+sc*level;
+ solid(0,plane-.045,-2.03,2.44,.09,1.56,'#396477');
+ for(let sign of [-1,1])solid(.99*sign,(-1.60+plane)/2,-2.03,.12,1.60+plane,.92,'#304d60');
+ for(let {v,c,k} of table(o).polys){
+  let p=v.map(([x,y,z])=>[sc*x,sc*y+shift,sc*z-2.03]),co=rgb(c).map(t=>min(1,t*k));
+  if(p.length===4)square(...p,co);
+  else for(let j=1;j+1<p.length;j++)for(let pt of [p[0],p[j],p[j+1]])data.push(...pt,...co,-1,0)
+ }
+ solid(0,.52,-2.99,3.27,1.83,.08,'#427384');square([-1.6,1.4,-2.94],[1.6,1.4,-2.94],[1.6,-.36,-2.94],[-1.6,-.36,-2.94],[1,1,1],true);return new Float32Array(data)
+}
+
+function hitPose(m){if(!m||m[10]<.025)return null;let f=(m[14]+2.94)/m[10];if(f<=0)return null;let x=m[12]-m[8]*f,y=m[13]-m[9]*f;
+ let u=(x+1.6)*500,v=(1.4-y)*500;if(u<0||u>1600||v<0||v>880)return null;
+ return {x,y,btn:vrButtons.find(b=>u>=b.x&&u<=b.x+b.w&&v>=b.y&&v<=b.y+b.h)}}
+async function startXR(){
+ quiet();if(activeVR)return;
+ if(!window.isSecureContext||!navigator.xr||!window.XRWebGLLayer){notice('Para usar gafas, abre el HTML publicado por HTTPS desde un visor compatible con WebXR. Puedes realizar todo el recorrido con la vista 3D y los controles de esta pantalla.');return}
+ let session;
+ try{
+ session=await navigator.xr.requestSession('immersive-vr');activeVR=session;
+ desktop=state;state={...state};xrLast=0;
+ session.addEventListener('end',()=>{activeVR=null;xrDirty=true;xrLast=0;lastFrame=0;if(desktop){state=desktop;desktop=null}});
+ const screen=document.createElement('canvas'),gl=screen.getContext('webgl',{xrCompatible:true,antialias:true,alpha:false});if(!gl)throw Error('WebGL no disponible');
+ await gl.makeXRCompatible();
+ const layer=new XRWebGLLayer(session,gl);session.updateRenderState({baseLayer:layer,depthNear:.05,depthFar:24});let space=await session.requestReferenceSpace('local');
+ const prog=gl.createProgram();
+ function shader(k,s){let a=gl.createShader(k);gl.shaderSource(a,s);gl.compileShader(a);if(!gl.getShaderParameter(a,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(a));gl.attachShader(prog,a)}
+ shader(gl.VERTEX_SHADER,'attribute vec3 aPos;attribute vec3 aColor;attribute vec2 aUV;uniform mat4 proj;uniform mat4 view;varying mediump vec3 vColor;varying mediump vec2 vUV;void main(){vColor=aColor;vUV=aUV;gl_Position=proj*view*vec4(aPos,1.0);}');
+ shader(gl.FRAGMENT_SHADER,'precision mediump float;varying mediump vec3 vColor;varying mediump vec2 vUV;uniform sampler2D panel;void main(){gl_FragColor=vUV.x < -0.5 ? vec4(vColor,1.0) : texture2D(panel,vUV);}');gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
+ const P=gl.getUniformLocation(prog,'proj'),V=gl.getUniformLocation(prog,'view'),buf=gl.createBuffer(),dotBuf=gl.createBuffer(),attrs=[['aPos',3,0],['aColor',3,12],['aUV',2,24]].map(([n,s,o])=>[gl.getAttribLocation(prog,n),s,o]);
+ function attach(b){gl.bindBuffer(gl.ARRAY_BUFFER,b);for(let [a,n,o] of attrs){gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,n,gl.FLOAT,false,32,o)}}
+ let tex=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);for(let p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);for(let p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);gl.uniform1i(gl.getUniformLocation(prog,'panel'),0);
+ gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.clearColor(.035,.1,.14,1);
+ xrDirty=true;let count=0;
+ function cast(frame,src){let pose=frame.getPose(src.targetRaySpace,space);return pose&&hitPose(pose.transform.matrix)}
+ session.addEventListener('select',e=>{let m=cast(e.frame,e.inputSource);if(m&&m.btn){
+  m.btn.fn()
+ }});
+ function frame(time,fr){
+ if(activeVR!==session)return;session.requestAnimationFrame(frame);let pose=fr.getViewerPose(space);if(!pose)return;
+ if(!xrLast)xrLast=time;
+ if(time-xrLast>45){if(advanceTime(min(.12,(time-xrLast)/1000)))xrDirty=true;xrLast=time}
+  if(xrDirty){
+  let array=buildScene(model());attach(buf);gl.bufferData(gl.ARRAY_BUFFER,array,gl.DYNAMIC_DRAW);count=array.length/8
+ }
+ if(xrDirty){gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,boardDraw());xrDirty=false}
+ let dots=[];for(let source of session.inputSources){let h=cast(fr,source);if(!h)continue;let r=h.btn ? .020 : .013;for(let [x,y] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]])dots.push(h.x+x*r,h.y+y*r,-2.928,1,.62,.20,-1,0)}
+ if(dots.length){attach(dotBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(dots),gl.DYNAMIC_DRAW)}
+ gl.bindFramebuffer(gl.FRAMEBUFFER,layer.framebuffer);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ for(let v of pose.views){let vp=layer.getViewport(v);gl.viewport(vp.x,vp.y,vp.width,vp.height);gl.uniformMatrix4fv(P,false,v.projectionMatrix);gl.uniformMatrix4fv(V,false,v.transform.inverse.matrix);attach(buf);gl.drawArrays(gl.TRIANGLES,0,count);if(dots.length){attach(dotBuf);gl.drawArrays(gl.TRIANGLES,0,dots.length/8)}}
+ }
+ session.requestAnimationFrame(frame)
+ }catch(err){if(session)try{await session.end()}catch{}activeVR=null;if(desktop){state=desktop;desktop=null}notice('No se pudo iniciar la sesión inmersiva. Comprueba los permisos, el visor y la conexión HTTPS. La versión de pantalla sigue disponible. '+err.message)}
+}
+bind('enter',startXR);change(0);requestAnimationFrame(run);
+</script></body></html>
